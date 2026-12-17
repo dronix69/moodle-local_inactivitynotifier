@@ -34,12 +34,14 @@ require_once(__DIR__ . '/../../lib.php');
  * @package   local_inactivitynotifier
  * @copyright 2026 Daniel Ferrada
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers    \local_inactivitynotifier\task\send_notifications
  */
 final class send_notifications_test extends \advanced_testcase {
     /**
      * Set up the test.
      */
     protected function setUp(): void {
+        parent::setUp();
         $this->resetAfterTest();
 
         set_config('enabled', 1, 'local_inactivitynotifier');

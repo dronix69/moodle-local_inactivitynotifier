@@ -24,8 +24,6 @@
 
 namespace local_inactivitynotifier\privacy;
 
-defined('MOODLE_INTERNAL') || die();
-
 use core_privacy\local\metadata\collection;
 use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
@@ -40,12 +38,14 @@ use core_privacy\tests\provider_testcase;
  * @package   local_inactivitynotifier
  * @copyright 2026 Daniel Ferrada
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers    \local_inactivitynotifier\privacy\provider
  */
 final class provider_test extends provider_testcase {
     /**
      * Set up the test.
      */
     protected function setUp(): void {
+        parent::setUp();
         $this->resetAfterTest();
     }
 

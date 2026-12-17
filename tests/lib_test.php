@@ -40,6 +40,7 @@ final class lib_test extends \advanced_testcase {
      * Set up the test.
      */
     protected function setUp(): void {
+        parent::setUp();
         $this->resetAfterTest();
     }
 
@@ -61,6 +62,8 @@ final class lib_test extends \advanced_testcase {
 
     /**
      * The default plain-text body must not contain HTML tags or entities.
+     *
+     * @covers ::local_inactivitynotifier_send_message
      */
     public function test_default_plain_body_is_plain_text(): void {
         [$course, $student] = $this->create_course_and_student();
@@ -83,6 +86,8 @@ final class lib_test extends \advanced_testcase {
 
     /**
      * Custom templates replace variables and produce clean plain text.
+     *
+     * @covers ::local_inactivitynotifier_send_message
      */
     public function test_custom_template_replaces_variables(): void {
         [$course, $student] = $this->create_course_and_student();
@@ -106,6 +111,8 @@ final class lib_test extends \advanced_testcase {
 
     /**
      * Popup-only mode must not trigger the email processor.
+     *
+     * @covers ::local_inactivitynotifier_send_message
      */
     public function test_popup_only_mode_does_not_send_email(): void {
         global $DB;
@@ -129,6 +136,8 @@ final class lib_test extends \advanced_testcase {
 
     /**
      * Both mode uses the default provider and can deliver email.
+     *
+     * @covers ::local_inactivitynotifier_send_message
      */
     public function test_both_mode_uses_default_provider(): void {
         [$course, $student] = $this->create_course_and_student();
@@ -145,6 +154,8 @@ final class lib_test extends \advanced_testcase {
 
     /**
      * Email-only mode sends an email directly without creating a notification.
+     *
+     * @covers ::local_inactivitynotifier_send_message
      */
     public function test_email_only_mode_sends_email_without_popup(): void {
         global $DB;
@@ -167,6 +178,8 @@ final class lib_test extends \advanced_testcase {
 
     /**
      * Inactive users are returned once even with multiple enrolments.
+     *
+     * @covers ::local_inactivitynotifier_get_inactive_users
      */
     public function test_get_inactive_users_deduplicates_enrolments(): void {
         global $DB;

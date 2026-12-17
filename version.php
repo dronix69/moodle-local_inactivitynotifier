@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_inactivitynotifier'; // Unique plugin name.
-$plugin->version   = 2026101500;                 // Version: YYYYMMDDXX (October 15, 2026).
-$plugin->requires  = 2022112800;                 // Minimum Moodle version (Moodle 4.1).
-$plugin->supported = [401, 502];                  // Supported Moodle range: 4.1 to 5.2.
+$plugin->version   = 2026121700;                 // Version: YYYYMMDDXX (December 17, 2026).
+$plugin->requires  = 2024100700;                 // Minimum Moodle version (Moodle 4.5).
+$plugin->supported = [405, 503];                  // Supported Moodle range: 4.5 to 5.3.
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.0.5';
+$plugin->release   = '1.1.0';

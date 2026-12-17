@@ -26,11 +26,19 @@ defined('MOODLE_INTERNAL') || die();
 
 $messageproviders = [
 
-    // Notificación enviada al estudiante inactivo.
+    // Notificación enviada al estudiante inactivo (popup + email según preferencias).
     'inactivity_notification' => [
         'defaults' => [
             'popup' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED,
             'email' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED,
+        ],
+    ],
+
+    // Notificación solo popup: el correo queda bloqueado explícitamente.
+    'inactivity_notification_popup' => [
+        'defaults' => [
+            'popup' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED,
+            'email' => MESSAGE_DISALLOWED,
         ],
     ],
 

@@ -12,7 +12,6 @@ local/inactivitynotifier/
 ├── version.php                          ← Plugin metadata (version, requires)
 ├── lib.php                              ← Core reusable functions
 ├── settings.php                         ← Admin settings page
-├── thirdpartylibs.xml                   ← Third-party library declarations
 ├── README.md                            ← This documentation
 │
 ├── db/
@@ -25,7 +24,9 @@ local/inactivitynotifier/
 │   ├── task/
 │   │   └── send_notifications.php       ← Scheduled task (cron logic)
 │   └── privacy/
-│       └── provider.php                 ← GDPR declaration (null_provider)
+│       └── provider.php                 ← Privacy API provider (metadata, export, delete, userlist)
+│
+├── tests/                               ← PHPUnit tests (task, messaging, privacy)
 │
 └── lang/
     ├── en/
@@ -56,6 +57,7 @@ local/inactivitynotifier/
 | Excluded courses | Comma-separated list of course IDs to exclude | *(empty)* |
 | Excluded categories | Comma-separated list of category IDs to exclude | *(empty)* |
 | Notification mode | How to deliver: Popup + Email, Email only, or Popup only | **Popup + Email** |
+| Notification history retention (days) | Days to keep sent-notification logs | **365** |
 | Custom email subject | Subject template (variables: `{{firstname}}`, `{{coursename}}`, `{{days}}`, `{{courseurl}}`) | *(empty = uses default)* |
 | Custom email body (HTML) | HTML body template (same variables available, WYSIWYG editor) | *(empty = uses default)* |
 
@@ -132,7 +134,7 @@ Build message:
        ▼
 Check notification mode:
   ├─ Email only → Send via email_to_user() (direct email, no popup)
-  ├─ Popup only → Send via message_send() (Moodle popup only)
+  ├─ Popup only → Send via message_send() using popup-only provider (email disallowed)
   └─ Both → Send via message_send() (follows user preferences)
        │
        ▼
@@ -148,16 +150,28 @@ Log result in cron output
 
 This plugin stores minimal data to prevent duplicate/reminder spam:
 - **`local_inactivitynotifier_sent` table**: logs `userid`, `courseid`, and `timesent` for each notification sent.
-- Users can request **export** or **deletion** of their data via Moodle's privacy API.
-- The plugin implements `metadata\provider` and `request\plugin\provider` with full export and deletion support.
+- The plugin implements `metadata\provider`, `request\plugin\provider` and `core_userlist_provider` with full export and deletion support (including bulk deletion by user list in a context).
+- Notification history older than the configured retention period is removed by the scheduled task.
 
 ---
 
 ## Requirements
 
-- Moodle 4.1 or higher
-- PHP 8.1 +
+- Moodle 4.5 – 5.3
+- PHP 8.2 or higher
 - Cron task configured on the server
+
+---
+
+## Tests
+
+Run PHPUnit for this plugin from a Moodle development installation:
+
+```bash
+vendor/bin/phpunit local/inactivitynotifier/tests/
+```
+
+The repository includes tests for the scheduled notifier, delivery modes and the privacy provider.
 
 ---
 

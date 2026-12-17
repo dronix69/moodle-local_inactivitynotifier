@@ -147,7 +147,7 @@ class send_notifications extends \core\task\scheduled_task
                     'shortname' => $record->courseshortname,
                     'enablecompletion' => $record->enablecompletion,
                 ];
-                mtrace("Processing course: [{$course->id}] {$course->fullname}");
+                mtrace("Processing course: [{$course->id}] {$course->shortname}");
             }
 
             // Exclude students who completed the course.
@@ -178,9 +178,9 @@ class send_notifications extends \core\task\scheduled_task
                     'timesent' => $now,
                 ];
                 $DB->insert_record('local_inactivitynotifier_sent', $logentry);
-                mtrace("  ✓ Notified: {$student->firstname} {$student->lastname} ({$student->email})");
+                mtrace("  ✓ Notified user {$student->id} in course {$course->id}");
             } else {
-                mtrace("  ✗ Failed to notify: {$student->email}");
+                mtrace("  ✗ Failed to notify user {$student->id} in course {$course->id}");
             }
         }
         $rs->close();

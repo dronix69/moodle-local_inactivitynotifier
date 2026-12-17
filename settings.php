@@ -36,7 +36,7 @@ if ($hassiteconfig) {
         get_string('setting_inactivedays', 'local_inactivitynotifier'),
         get_string('setting_inactivedays_desc', 'local_inactivitynotifier'),
         7, // Default: 7 days.
-        PARAM_INT
+        '/^[1-9][0-9]*$/'
     ));
 
     // Enable / Disable plugin globally.
@@ -61,7 +61,7 @@ if ($hassiteconfig) {
         get_string('setting_remind_frequency', 'local_inactivitynotifier'),
         get_string('setting_remind_frequency_desc', 'local_inactivitynotifier'),
         7, // Default: 7 days.
-        PARAM_INT
+        '/^[1-9][0-9]*$/'
     ));
 
     // Excluded courses list.
@@ -88,7 +88,7 @@ if ($hassiteconfig) {
         get_string('setting_history_retention_days', 'local_inactivitynotifier'),
         get_string('setting_history_retention_days_desc', 'local_inactivitynotifier'),
         365,
-        PARAM_INT
+        '/^[1-9][0-9]*$/'
     ));
 
     // Notification mode.

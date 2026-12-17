@@ -70,5 +70,17 @@ function xmldb_local_inactivitynotifier_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026101500, 'local', 'inactivitynotifier');
     }
 
+    if ($oldversion < 2026121700) {
+        // Remove redundant prefix index; the composite index covers userid + courseid lookups.
+        $table = new xmldb_table('local_inactivitynotifier_sent');
+        $index = new xmldb_index('userid_courseid', XMLDB_INDEX_NOTUNIQUE, ['userid', 'courseid']);
+
+        if ($dbman->index_exists($table, $index)) {
+            $dbman->drop_index($table, $index);
+        }
+
+        upgrade_plugin_savepoint(true, 2026121700, 'local', 'inactivitynotifier');
+    }
+
     return true;
 }

@@ -24,17 +24,23 @@
 
 namespace local_inactivitynotifier\privacy;
 
+defined('MOODLE_INTERNAL') || die();
+
 use core_privacy\local\metadata\collection;
 use core_privacy\local\request\approved_contextlist;
+use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\contextlist;
-
+use core_privacy\local\request\core_userlist_provider;
+use core_privacy\local\request\transform;
+use core_privacy\local\request\userlist;
 
 /**
  * Privacy provider implementing GDPR compliance for local_inactivitynotifier.
  */
 class provider implements
     \core_privacy\local\metadata\provider,
-    \core_privacy\local\request\plugin\provider {
+    \core_privacy\local\request\plugin\provider,
+    core_userlist_provider {
     /**
      * Return metadata details.
      *
@@ -64,7 +70,7 @@ class provider implements
         $contextlist = new contextlist();
 
         // The contexts are the course contexts where the user was notified.
-        $sql = "SELECT c.id
+        $sql = "SELECT DISTINCT c.id
                   FROM {context} c
                   JOIN {course} co ON co.id = c.instanceid AND c.contextlevel = :contextlevel
                   JOIN {local_inactivitynotifier_sent} s ON s.courseid = co.id
@@ -76,6 +82,24 @@ class provider implements
         ]);
 
         return $contextlist;
+    }
+
+    /**
+     * Get the list of users who have data within a context.
+     *
+     * @param userlist $userlist The userlist containing the context.
+     */
+    public static function get_users_in_context(userlist $userlist) {
+        $context = $userlist->get_context();
+
+        if ($context->contextlevel != CONTEXT_COURSE) {
+            return;
+        }
+
+        $sql = "SELECT s.userid
+                  FROM {local_inactivitynotifier_sent} s
+                 WHERE s.courseid = :courseid";
+        $userlist->add_from_sql('userid', $sql, ['courseid' => $context->instanceid]);
     }
 
     /**
@@ -125,12 +149,15 @@ class provider implements
                 $data = [];
                 foreach ($recordsbycourse[$courseid] as $record) {
                     $data[] = [
-                        'timesent' => userdate($record->timesent),
+                        'timesent' => transform::datetime($record->timesent),
                     ];
                 }
 
                 \core_privacy\local\request\writer::with_context($context)
-                    ->export_data([get_string('privacy:metadata', 'local_inactivitynotifier')], (object)['notifications' => $data]);
+                    ->export_data(
+                        [get_string('privacy:path:notifications', 'local_inactivitynotifier')],
+                        (object)['notifications' => $data]
+                    );
             }
         }
     }
@@ -175,6 +202,33 @@ class provider implements
         $DB->delete_records_select(
             'local_inactivitynotifier_sent',
             "userid = :userid AND courseid $insql",
+            $params
+        );
+    }
+
+    /**
+     * Delete data for a list of approved users in a context.
+     *
+     * @param approved_userlist $userlist The approved userlist.
+     */
+    public static function delete_data_for_users(approved_userlist $userlist) {
+        global $DB;
+
+        $context = $userlist->get_context();
+        if ($context->contextlevel != CONTEXT_COURSE) {
+            return;
+        }
+
+        $userids = $userlist->get_userids();
+        if (empty($userids)) {
+            return;
+        }
+
+        [$insql, $inparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'user');
+        $params = array_merge(['courseid' => $context->instanceid], $inparams);
+        $DB->delete_records_select(
+            'local_inactivitynotifier_sent',
+            "courseid = :courseid AND userid $insql",
             $params
         );
     }

@@ -1,6 +1,6 @@
 # Plugin: Inactivity Notifier para Moodle
 
-**Versión:** 1.0.2 | **Compatibilidad:** Moodle 4.1 a 5.2 | **Licencia:** GPL v3+
+**Versión:** 1.1.0 | **Compatibilidad:** Moodle 4.5 a 5.3 | **PHP:** 8.2+ | **Licencia:** GPL v3+
 
 ---
 
@@ -60,11 +60,11 @@ Define la versión, dependencias de Moodle y madurez del plugin.
 
 ```php
 $plugin->component = 'local_inactivitynotifier';
-$plugin->version   = 2026060600;
-$plugin->requires  = 2022112800;  // Moodle 4.1 mínimo
-$plugin->supported = [401, 502]; // Moodle 4.1 a 5.2
+$plugin->version   = 2026121700;
+$plugin->requires  = 2024100700;  // Moodle 4.5 mínimo
+$plugin->supported = [405, 503];  // Moodle 4.5 a 5.3
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.0.0';
+$plugin->release   = '1.1.0';
 ```
 
 #### `db/install.xml`
@@ -114,6 +114,7 @@ Núcleo del plugin. La tarea programada:
 | Cursos excluidos         | Texto       | ""      | IDs de cursos separados por coma               |
 | Categorías excluidas     | Texto       | ""      | IDs de categorías separados por coma           |
 | Modo de notificación     | Select      | Ambos   | Email, Popup o Ambos                           |
+| Retención del historial   | Entero      | 365     | Días que se conserva el registro de envíos     |
 | Asunto personalizado     | Texto       | ""      | Plantilla con `{{firstname}}`, etc.            |
 | Cuerpo personalizado     | HTML        | ""      | Plantilla HTML con las mismas variables        |
 
@@ -225,7 +226,7 @@ echo json_encode([
 | Aspecto              | Detalle                                      |
 |----------------------|----------------------------------------------|
 | Tipo de plugin       | Local plugin (local_)                        |
-| Lenguaje             | PHP 8.x                                      |
+| Lenguaje             | PHP 8.2+                                     |
 | Base de datos        | 1 tabla (`local_inactivitynotifier_sent`)    |
 | Ejecución            | Cron programado (diario 8:00 AM)             |
 | Canales de notificación | Email, popup Moodle, ambos                |

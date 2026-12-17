@@ -37,7 +37,7 @@ function local_inactivitynotifier_get_inactive_users(int $courseid, int $days): 
 
     // Students enrolled in the course with active enrolment and student role.
     // Only consider enrolments that are currently active in time (timestart/timeend).
-    $sql = "SELECT u.id, u.firstname, u.lastname, u.email,
+    $sql = "SELECT DISTINCT u.id, u.firstname, u.lastname, u.email,
                    COALESCE(ul.timeaccess, 0) AS lastaccess
               FROM {user} u
               JOIN {user_enrolments} ue ON ue.userid = u.id AND ue.status = 0
@@ -77,18 +77,10 @@ function local_inactivitynotifier_get_inactive_users(int $courseid, int $days): 
  * @return bool              true if the message was sent successfully.
  */
 function local_inactivitynotifier_send_message(stdClass $student, stdClass $course, int $days): bool {
-    global $CFG;
-
     $courseurl = (string) new moodle_url('/course/view.php', ['id' => $course->id]);
 
-    $subject    = get_string('message_subject', 'local_inactivitynotifier', $course->fullname);
-    $bodyplain  = get_string('message_body', 'local_inactivitynotifier', [
-        'firstname'  => $student->firstname,
-        'coursename' => $course->fullname,
-        'days'       => $days,
-        'courseurl'  => $courseurl,
-    ]);
-    $bodyhtml   = get_string('message_body_html', 'local_inactivitynotifier', [
+    $subject  = get_string('message_subject', 'local_inactivitynotifier', $course->fullname);
+    $bodyhtml = get_string('message_body_html', 'local_inactivitynotifier', [
         'firstname'  => $student->firstname,
         'coursename' => $course->fullname,
         'days'       => $days,
@@ -122,12 +114,9 @@ function local_inactivitynotifier_send_message(stdClass $student, stdClass $cour
             $custombody = nl2br($custombody);
         }
         $bodyhtml = str_replace(array_keys($vars), array_values($vars), $custombody);
-        $bodyhtml = format_text($bodyhtml, FORMAT_HTML, ['context' => $context]);
-        $bodyplain = html_to_text($bodyhtml);
-    } else {
-        $bodyhtml = format_text($bodyhtml, FORMAT_HTML, ['context' => $context]);
-        $bodyplain = format_text($bodyplain, FORMAT_PLAIN, ['context' => $context]);
     }
+    $bodyhtml = format_text($bodyhtml, FORMAT_HTML, ['context' => $context]);
+    $bodyplain = html_to_text($bodyhtml);
 
     if ($mode === 'email_only') {
         $noreply = core_user::get_noreply_user();
@@ -136,7 +125,7 @@ function local_inactivitynotifier_send_message(stdClass $student, stdClass $cour
 
     $message = new \core\message\message();
     $message->component        = 'local_inactivitynotifier';
-    $message->name             = 'inactivity_notification';
+    $message->name             = $mode === 'popup_only' ? 'inactivity_notification_popup' : 'inactivity_notification';
     $message->userfrom         = core_user::get_noreply_user();
     $message->userto           = $student;
     $message->subject          = $subject;

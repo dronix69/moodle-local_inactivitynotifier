@@ -158,7 +158,7 @@ This plugin stores minimal data to prevent duplicate/reminder spam:
 ## Requirements
 
 - Moodle 4.5 – 5.3
-- PHP 8.2 or higher
+- PHP 8.2 or higher (Moodle 5.2 and 5.3 require PHP 8.3 or higher)
 - Cron task configured on the server
 
 ---

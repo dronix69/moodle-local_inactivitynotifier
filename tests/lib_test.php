@@ -146,13 +146,14 @@ final class lib_test extends \advanced_testcase {
         [$course, $student] = $this->create_course_and_student();
         set_config('notification_mode', 'both', 'local_inactivitynotifier');
 
-        $emailsink = $this->redirectEmails();
+        $sink = $this->redirectMessages();
         $result = \local_inactivitynotifier_send_message($student, $course, 7);
-        $emails = $emailsink->get_messages();
-        $emailsink->close();
+        $messages = $sink->get_messages_by_component('local_inactivitynotifier');
+        $sink->close();
 
         $this->assertTrue($result);
-        $this->assertCount(1, $emails);
+        $this->assertCount(1, $messages);
+        $this->assertSame('inactivity_notification', reset($messages)->eventtype);
     }
 
     /**

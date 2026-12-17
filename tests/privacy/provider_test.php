@@ -73,7 +73,7 @@ final class provider_test extends provider_testcase {
     public function test_metadata_and_interfaces(): void {
         $this->assertContains(core_userlist_provider::class, class_implements(provider::class));
 
-        $metadata = provider::get_metadata(new collection());
+        $metadata = provider::get_metadata(new collection('local_inactivitynotifier'));
         $this->assertNotEmpty($metadata->get_collection());
     }
 
@@ -91,10 +91,10 @@ final class provider_test extends provider_testcase {
         $this->add_sent_record($user2->id, $course1->id);
 
         $contextlist = provider::get_contexts_for_userid($user1->id);
-        $contextids = $contextlist->get_contextids();
+        $contextids = array_map('intval', $contextlist->get_contextids());
         $this->assertCount(2, $contextids);
-        $this->assertContains(\context_course::instance($course1->id)->id, $contextids);
-        $this->assertContains(\context_course::instance($course2->id)->id, $contextids);
+        $this->assertContains((int)\context_course::instance($course1->id)->id, $contextids);
+        $this->assertContains((int)\context_course::instance($course2->id)->id, $contextids);
     }
 
     /**

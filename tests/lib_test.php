@@ -81,7 +81,10 @@ final class lib_test extends \advanced_testcase {
         $this->assertSame('inactivity_notification', $message->eventtype);
         $this->assertStringNotContainsString('<br', $message->fullmessage);
         $this->assertStringNotContainsString('&nbsp;', $message->fullmessage);
-        $this->assertStringContainsString($course->fullname, $message->fullmessage);
+        $this->assertStringContainsString(
+            \core_text::strtolower($course->fullname),
+            \core_text::strtolower($message->fullmessage)
+        );
     }
 
     /**

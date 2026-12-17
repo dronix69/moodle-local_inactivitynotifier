@@ -107,6 +107,8 @@ class send_notifications extends \core\task\scheduled_task
         }
 
         $sql = "SELECT DISTINCT u.id AS userid, u.firstname, u.lastname, u.email,
+                       u.auth, u.suspended, u.deleted, u.emailstop, u.username,
+                       u.mailformat, u.lang, u.mnethostid,
                        c.id AS courseid, c.fullname AS coursefullname, c.shortname AS courseshortname,
                        c.enablecompletion,
                        COALESCE(ul.timeaccess, 0) AS lastaccess
@@ -159,12 +161,20 @@ class send_notifications extends \core\task\scheduled_task
                 }
             }
 
-            // Reconstruct the student user object.
+            // Reconstruct the student user object with the fields required by message/email APIs.
             $student = (object)[
                 'id' => $record->userid,
                 'firstname' => $record->firstname,
                 'lastname' => $record->lastname,
                 'email' => $record->email,
+                'auth' => $record->auth,
+                'suspended' => $record->suspended,
+                'deleted' => $record->deleted,
+                'emailstop' => $record->emailstop,
+                'username' => $record->username,
+                'mailformat' => $record->mailformat,
+                'lang' => $record->lang,
+                'mnethostid' => $record->mnethostid,
             ];
 
             $sent = local_inactivitynotifier_send_message($student, $course, $days);
